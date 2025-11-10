@@ -10,8 +10,12 @@ class Producer {
 
   get name() { return this._name; }
   get cost() { return this._cost; }
-  get production() { return this._production; }
+  set cost(val) {
+    const newCost = parseInt(val);
+    if (!Number.isNaN(newCost)) this._cost = newCost;
+  }
 
+  get production() { return this._production; }
   set production(amountStr) {
     const newProduction = parseInt(amountStr);
     const oldProduction = this._production;
@@ -48,6 +52,7 @@ class Province {
   get price() { return this._price; }
   set price(v) { this._price = parseInt(v) || 0; }
 
+  // Derived values
   get shortfall() { return this._demand - this.totalProduction; }
 
   get satisfiedDemand() { return Math.min(this._demand, this.totalProduction); }
@@ -72,17 +77,22 @@ class Province {
   }
 }
 
+// Initialize Province
 const province = new Province(sampleProvinceData);
-
-// === UI Rendering ===
 const container = document.getElementById("province");
 
+// Rendering Function
 function render() {
   container.innerHTML = `
     <h2>Province: <strong>${province.name}</strong></h2>
+    
     <div class="inputs">
-      <label>Demand: <input type="number" id="demand" value="${province.demand}"></label>
-      <label>Price: <input type="number" id="price" value="${province.price}"></label>
+      <label>Demand: 
+        <input type="number" id="demand" value="${province.demand}">
+      </label>
+      <label>Price: 
+        <input type="number" id="price" value="${province.price}">
+      </label>
     </div>
 
     <h3>Producers:</h3>
@@ -91,7 +101,7 @@ function render() {
       ${province.producers.map((p, i) => `
         <tr>
           <td>${p.name}</td>
-          <td><input type="number" id="cost-${i}" value="${p.cost}" disabled></td>
+          <td><input type="number" id="cost-${i}" value="${p.cost}"></td>
           <td><input type="number" id="production-${i}" value="${p.production}"></td>
           <td>${p.production * province.price}</td>
         </tr>
@@ -102,6 +112,8 @@ function render() {
       <p>Shortfall: <strong>${province.shortfall}</strong></p>
       <p>Profit: <strong>${province.profit}</strong></p>
     </div>
+
+    <button id="reset">🔄 Reset</button>
   `;
 
   attachEvents();
@@ -109,22 +121,33 @@ function render() {
 
 function attachEvents() {
   // Province inputs
-  document.getElementById("demand").addEventListener("input", (e) => {
+  document.getElementById("demand").addEventListener("input", e => {
     province.demand = e.target.value;
     render();
   });
 
-  document.getElementById("price").addEventListener("input", (e) => {
+  document.getElementById("price").addEventListener("input", e => {
     province.price = e.target.value;
     render();
   });
 
   // Producer inputs
   province.producers.forEach((p, i) => {
-    document.getElementById(`production-${i}`).addEventListener("input", (e) => {
+    document.getElementById(`cost-${i}`).addEventListener("input", e => {
+      p.cost = e.target.value;
+      render();
+    });
+
+    document.getElementById(`production-${i}`).addEventListener("input", e => {
       p.production = e.target.value;
       render();
     });
+  });
+
+  // Reset button
+  document.getElementById("reset").addEventListener("click", () => {
+    Object.assign(province, new Province(sampleProvinceData));
+    render();
   });
 }
 
